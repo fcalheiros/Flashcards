@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcards — falexc-lesson</title>
+  <link rel="stylesheet" href="flashcards.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Decks</h1>
+        <p id="pageSubtitle" class="stats">Select or create a deck to begin</p>
+      </div>
+      <div class="meta">
+        <select id="runVoiceSelect" class="topbar-voice-select hidden" title="Browser TTS voice for this deck"></select>
+        <button id="navDecksBtn" class="btn hidden" type="button">Back to decks</button>
+      </div>
+    </header>
+
+    <section id="decksView" class="view">
+      <div class="card">
+        <div class="section-head">
+          <h2>Your decks</h2>
+          <div class="row-actions">
+            <button id="toggleCreateDeckBtn" class="btn btn-primary" type="button">New deck</button>
+            <button id="openSettingsBtn" class="btn" type="button">Settings</button>
+          </div>
+        </div>
+
+        <div id="createDeckPanel" class="panel hidden">
+          <h3>Create new deck</h3>
+          <form id="createDeckForm" class="deck-form">
+            <input id="deckNameInput" type="text" required placeholder="Deck name (e.g. English Travel)">
+            <select id="deckLangSelect" title="TTS language">
+              <option value="en-US">English (en-US)</option>
+              <option value="en-GB">English UK (en-GB)</option>
+              <option value="es-ES">Spanish (es-ES)</option>
+              <option value="fr-FR">French (fr-FR)</option>
+              <option value="de-DE">German (de-DE)</option>
+              <option value="it-IT">Italian (it-IT)</option>
+              <option value="ja-JP">Japanese (ja-JP)</option>
+            </select>
+            <div class="row-actions span-all">
+              <button class="btn btn-primary" type="submit">Create deck</button>
+              <button id="cancelCreateDeckBtn" class="btn" type="button">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="settingsPanel" class="panel hidden" aria-label="Study Settings">
+          <h3>Study Settings</h3>
+          <div class="row">
+            <label class="field">
+              <span>New cards / day</span>
+              <input id="cfgNewLimit" type="number" min="0" max="200" value="20" />
+            </label>
+            <label class="field">
+              <span>Reviews / day</span>
+              <input id="cfgReviewLimit" type="number" min="0" max="1000" value="200" />
+            </label>
+            <label class="field">
+              <span>Day cutoff hour (0-23)</span>
+              <input id="cfgCutoffHour" type="number" min="0" max="23" value="4" />
+            </label>
+          </div>
+          <div class="row-actions">
+            <button id="saveSettingsBtn" class="btn btn-primary" type="button">Save Settings</button>
+            <button id="toggleSettingsBtn" class="btn" type="button">Close</button>
+          </div>
+        </div>
+
+        <div id="decksList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="manageView" class="view hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 id="manageDeckTitle">Edit deck</h2>
+            <p id="manageDeckMeta" class="hint"></p>
+          </div>
+          <div class="row-actions">
+            <button id="manageStartRunBtn" class="btn btn-primary" type="button">Start run</button>
+            <button id="openHistoryBtn" class="btn" type="button">Run history</button>
+            <button id="toggleBatchJsonBtn" class="btn" type="button">Load JSON batch</button>
+            <button id="toggleManageIoBtn" class="btn" type="button">Import / Export</button>
+          </div>
+        </div>
+        <div id="editDeckBody" class="stack-lg">
+          <form id="editDeckMetaForm" class="deck-form panel">
+            <input id="editDeckNameInput" type="text" required placeholder="Deck name">
+            <select id="editDeckLangSelect">
+              <option value="en-US">English (en-US)</option>
+              <option value="en-GB">English UK (en-GB)</option>
+              <option value="es-ES">Spanish (es-ES)</option>
+              <option value="fr-FR">French (fr-FR)</option>
+              <option value="de-DE">German (de-DE)</option>
+              <option value="it-IT">Italian (it-IT)</option>
+              <option value="ja-JP">Japanese (ja-JP)</option>
+            </select>
+            <div class="span-all">
+              <button class="btn btn-primary" type="submit">Save changes</button>
+            </div>
+          </form>
+
+          <form id="addCardForm" class="add-form">
+            <input id="cardFrontInput" type="text" required placeholder="Phrase or excerpt">
+            <input id="cardBackInput" type="text" required placeholder="Answer">
+            <button class="btn btn-primary" type="submit">Add card</button>
+          </form>
+
+          <div id="cardsList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="historyView" class="view hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Run history</h2>
+            <p id="historyDeckMeta" class="hint"></p>
+          </div>
+          <button id="historyBackEditBtn" class="btn" type="button">Back to edit</button>
+        </div>
+        <div id="historyRunsList" class="list"></div>
+      </div>
+    </section>
+
+    <section id="batchView" class="view hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Load JSON batch</h2>
+            <p id="batchDeckMeta" class="hint"></p>
+          </div>
+          <button id="batchBackEditBtn" class="btn" type="button">Back to edit</button>
+        </div>
+        <div id="batchJsonPanel" class="panel">
+          <p class="hint">
+            Paste a JSON array of cards (<code>[{"front":"...","back":"..."}]</code>) or an object with <code>{"cards":[...]}</code>.
+          </p>
+          <textarea id="batchJsonInput" rows="6" placeholder='[{"front":"Good morning","back":"Bom dia"}]'></textarea>
+          <div class="row-actions">
+            <button id="applyBatchJsonBtn" class="btn btn-primary" type="button">Add batch</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ioView" class="view hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Import / Export</h2>
+            <p id="ioDeckMeta" class="hint"></p>
+          </div>
+          <button id="ioBackEditBtn" class="btn" type="button">Back to edit</button>
+        </div>
+        <div id="manageIoPanel" class="panel">
+          <p class="hint">
+            Export this deck JSON or import cards from JSON (array, <code>{"cards":[...]}</code>, or deck object) or CSV (<code>phrase;answer</code>).
+          </p>
+          <textarea id="manageIoTextarea" rows="8" placeholder='[{"front":"Good morning","back":"Bom dia"}]'></textarea>
+          <div class="row-actions">
+            <button id="manageIoImportBtn" class="btn btn-primary" type="button">Import to deck</button>
+            <button id="manageIoExportBtn" class="btn" type="button">Export deck JSON</button>
+            <button id="manageIoResetBtn" class="btn danger" type="button">Reset progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="runView" class="view hidden">
+      <div class="card study-card">
+        <div class="section-head">
+          <span id="runStats" class="stats">0 due</span>
+          <button id="exitRunBtn" class="btn" type="button">Exit run</button>
+        </div>
+
+        <div class="tag">Phrase or excerpt</div>
+        <div id="frontText" class="front"></div>
+
+        <div class="audio-row">
+          <button id="speakBtn" class="btn btn-listen" type="button">Listen (R)</button>
+          <button id="slowSpeakBtn" class="btn btn-slow" type="button">Slow (S)</button>
+          <button id="stopSpeakBtn" class="btn btn-stop hidden" type="button">Stop (X)</button>
+          <label class="toggle"><input id="autoSpeak" type="checkbox" checked> Auto-read</label>
+        </div>
+
+        <div id="answerSection" class="hidden">
+          <hr>
+          <div class="tag">Answer</div>
+          <div id="backText" class="back"></div>
+        </div>
+
+        <div class="actions">
+          <button id="showAnswerBtn" class="btn btn-primary" type="button">Show answer (Space)</button>
+          <div id="ratingRow" class="rating-row hidden">
+            <button class="btn rate r-again" data-q="1" type="button">1 · Again<span class="sub">now</span></button>
+            <button class="btn rate r-hard" data-q="2" type="button">2 · Hard<span class="sub" id="hintHard"></span></button>
+            <button class="btn rate r-good" data-q="3" type="button">3 · Good<span class="sub" id="hintGood"></span></button>
+            <button class="btn rate r-easy" data-q="4" type="button">4 · Easy<span class="sub" id="hintEasy"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultsView" class="view hidden">
+      <div class="card">
+        <h2>Round results</h2>
+        <div class="results-grid">
+          <div class="metric"><span class="metric-val" id="resTotal">0</span><span class="metric-lbl">Reviews</span></div>
+          <div class="metric"><span class="metric-val" id="resRetention">0%</span><span class="metric-lbl">Accuracy</span></div>
+          <div class="metric"><span class="metric-val" id="resAgain">0</span><span class="metric-lbl">Again</span></div>
+          <div class="metric"><span class="metric-val" id="resHard">0</span><span class="metric-lbl">Hard</span></div>
+          <div class="metric"><span class="metric-val" id="resGood">0</span><span class="metric-lbl">Good</span></div>
+          <div class="metric"><span class="metric-val" id="resEasy">0</span><span class="metric-lbl">Easy</span></div>
+        </div>
+        <div class="row-actions">
+          <button id="resultsBackDecksBtn" class="btn" type="button">Back to decks</button>
+        </div>
+      </div>
+    </section>
+
+    <p id="statusMsg" role="status" class="hint status-bar"></p>
+  </main>
+  <script src="flashcards.js"></script>
+</body>
+</html>
