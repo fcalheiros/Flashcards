@@ -85,7 +85,7 @@ Click **Start run** on a deck with due cards:
 ```bash
 npm install
 npx cap sync android
-echo "sdk.dir=/home/falexc/Android/Sdk" > android/local.properties
+echo "sdk.dir=${ANDROID_HOME:-$HOME/Android/Sdk}" > android/local.properties
 cd android
 ./gradlew assembleDebug
 ```
