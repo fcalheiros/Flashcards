@@ -44,4 +44,4 @@ Any future updates to this Privacy Policy will be published in this repository w
 ## 8. Contact
 
 For questions regarding this Privacy Policy, please open an issue at:
-https://github.com/fcalheiros/flashcards-offline/issues
+https://github.com/fcalheiros/Flashcards/issues

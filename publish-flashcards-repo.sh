@@ -3,10 +3,10 @@ set -euo pipefail
 
 # ==============================================================================
 # publish-flashcards-repo.sh
-# Generates README.md (with full user manual), PRIVACY_POLICY.md, LICENSE (MIT),
-# and .gitignore in English, initializes Git with anonymous GitHub handle
-# (fcalheiros), commits the existing project (android/, assets/, www/, etc.),
-# creates the public repository on GitHub under https://github.com/fcalheiros,
+# Generates README.md (with app icon preview + full user manual),
+# PRIVACY_POLICY.md, LICENSE (MIT), and .gitignore in English, initializes Git
+# with anonymous GitHub handle (fcalheiros), commits the existing project,
+# creates the public repository "Flashcards" under https://github.com/fcalheiros,
 # pushes to main, and fills the GitHub "About" (description & topics).
 #
 # Usage:
@@ -14,13 +14,13 @@ set -euo pipefail
 #   ./publish-flashcards-repo.sh [project_dir] [repo_name] [commit_message]
 #
 # Example:
-#   ./publish-flashcards-repo.sh ~/flashcards-offline-apk flashcards-offline "feat: initial release"
+#   ./publish-flashcards-repo.sh ~/flashcards-offline-apk Flashcards "feat: initial release"
 # ==============================================================================
 
 PROJECT_DIR="${1:-$HOME/flashcards-offline-apk}"
 GITHUB_USER="fcalheiros"
 GITHUB_NOREPLY_EMAIL="${GITHUB_USER}@users.noreply.github.com"
-REPO_NAME="${2:-flashcards-offline}"
+REPO_NAME="${2:-Flashcards}"
 COMMIT_MSG="${3:-feat: initial 100% offline Flashcards app with manual, privacy policy, and MIT license}"
 REPO_DESC="100% offline Android & Web Flashcards app with Spaced Repetition (SRS) and local browser TTS."
 REPO_TOPICS="flashcards,srs,spaced-repetition,android,capacitor,offline-first,tts,javascript"
@@ -144,11 +144,22 @@ https://github.com/${GITHUB_USER}/${REPO_NAME}/issues
 EOF
 
 # ------------------------------------------------------------------------------
-# 4) README.md (English documentation + complete User Manual)
+# 4) README.md (English documentation + Icon + complete User Manual)
 # ------------------------------------------------------------------------------
 echo "==> Writing README.md..."
+ICON_REL_PATH=""
+if [ -f "assets/icon.png" ]; then
+  ICON_REL_PATH="assets/icon.png"
+elif [ -f "assets/icon.webp" ]; then
+  ICON_REL_PATH="assets/icon.webp"
+fi
+
 cat > README.md <<EOF
-# Flashcards (Offline)
+<p align="center">
+  <img src="${ICON_REL_PATH:-assets/icon.png}" alt="Flashcards App Icon" width="128" height="128" />
+</p>
+
+# Flashcards
 
 A lightweight, **100% offline** Flashcards application with **Spaced Repetition (SRS)** and **local Text-to-Speech (TTS)**, packaged for **Android** with Capacitor 6 and runnable directly in any modern browser.
 

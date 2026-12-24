@@ -1,4 +1,8 @@
-# Flashcards (Offline)
+<p align="center">
+  <img src="assets/icon.png" alt="Flashcards App Icon" width="128" height="128" />
+</p>
+
+# Flashcards
 
 A lightweight, **100% offline** Flashcards application with **Spaced Repetition (SRS)** and **local Text-to-Speech (TTS)**, packaged for **Android** with Capacitor 6 and runnable directly in any modern browser.
 
